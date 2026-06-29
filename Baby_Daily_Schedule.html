@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👶 Baby Daily Schedule</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #fdf6ff 0%, #f0f8ff 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  header h1 {
+    font-size: 1.8rem;
+    color: #6b3fa0;
+    margin-bottom: 6px;
+  }
+
+  header p {
+    font-size: 0.88rem;
+    color: #888;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: #e8d8f8;
+    border-radius: 20px;
+    height: 10px;
+    margin: 0 auto 24px;
+    max-width: 600px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #a855f7, #6b3fa0);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    text-align: center;
+    font-size: 0.82rem;
+    color: #9c6cb7;
+    margin-bottom: 20px;
+  }
+
+  /* Reset button */
+  .reset-btn {
+    display: block;
+    margin: 0 auto 28px;
+    padding: 10px 28px;
+    background: #fff;
+    border: 2px solid #d0aee8;
+    border-radius: 30px;
+    color: #8b5cf6;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover {
+    background: #f3e8ff;
+    border-color: #a855f7;
+  }
+
+  /* Schedule items */
+  .schedule {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .item {
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    box-shadow: 0 2px 10px rgba(107,63,160,0.08);
+    transition: all 0.25s ease;
+    border-left: 5px solid transparent;
+  }
+
+  .item.nap    { border-left-color: #818cf8; background: #f5f3ff; }
+  .item.meal   { border-left-color: #f59e0b; background: #fffbeb; }
+  .item.snack  { border-left-color: #34d399; background: #f0fdf4; }
+  .item.play   { border-left-color: #60a5fa; background: #eff6ff; }
+  .item.care   { border-left-color: #f472b6; background: #fdf2f8; }
+  .item.bed    { border-left-color: #312e81; background: #eef2ff; }
+
+  .item.done {
+    opacity: 0.45;
+    transform: scale(0.98);
+    filter: grayscale(0.3);
+  }
+
+  .item.done .item-title {
+    text-decoration: line-through;
+    color: #aaa;
+  }
+
+  .done-btn {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2.5px solid #c4b5fd;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s;
+    color: transparent;
+    margin-top: 2px;
+  }
+
+  .done-btn:hover {
+    border-color: #a855f7;
+    background: #f5f3ff;
+  }
+
+  .item.done .done-btn {
+    background: #a855f7;
+    border-color: #a855f7;
+    color: #fff;
+  }
+
+  .item-body { flex: 1; }
+
+  .item-time {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #9c6cb7;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .item-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #2d1b5e;
+    margin-bottom: 3px;
+  }
+
+  .item-duration {
+    display: inline-block;
+    font-size: 0.72rem;
+    background: #ede9fe;
+    color: #7c3aed;
+    border-radius: 10px;
+    padding: 1px 8px;
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  .item.nap    .item-duration { background: #e0e7ff; color: #4338ca; }
+  .item.meal   .item-duration { background: #fef3c7; color: #b45309; }
+  .item.snack  .item-duration { background: #d1fae5; color: #065f46; }
+  .item.play   .item-duration { background: #dbeafe; color: #1e40af; }
+  .item.care   .item-duration { background: #fce7f3; color: #9d174d; }
+  .item.bed    .item-duration { background: #e0e7ff; color: #312e81; }
+
+  .item-note {
+    font-size: 0.8rem;
+    color: #666;
+    line-height: 1.4;
+  }
+
+  /* Section divider */
+  .section-label {
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #b08fd4;
+    margin: 8px 0 4px;
+  }
+
+  /* Tips */
+  .tips {
+    max-width: 680px;
+    margin: 32px auto 0;
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 0 2px 10px rgba(107,63,160,0.08);
+    border-top: 4px solid #a855f7;
+  }
+
+  .tips h2 {
+    font-size: 1rem;
+    color: #6b3fa0;
+    margin-bottom: 12px;
+  }
+
+  .tips ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tips li {
+    font-size: 0.82rem;
+    color: #555;
+    line-height: 1.5;
+    padding-left: 18px;
+    position: relative;
+  }
+
+  .tips li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: #a855f7;
+    font-weight: bold;
+  }
+
+  /* Confetti overlay */
+  .confetti-banner {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.92);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: #6b3fa0;
+    font-weight: 800;
+    text-align: center;
+    gap: 12px;
+  }
+  .confetti-banner.show { display: flex; }
+  .confetti-banner p { font-size: 1rem; color: #9c6cb7; font-weight: 500; }
+  .confetti-banner button {
+    margin-top: 20px;
+    padding: 12px 32px;
+    background: #a855f7;
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>👶 Daily Schedule</h1>
+  <p>14-Month-Old · 2 naps · Wake ~6:30 AM · Bed ~7:30 PM</p>
+</header>
+
+<div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+<div class="progress-label" id="progressLabel">0 of 25 done</div>
+
+<button class="reset-btn" onclick="resetAll()">↺ Reset All</button>
+
+<div class="schedule" id="schedule">
+
+  <div class="section-label">🌅 Morning</div>
+
+  <div class="item care" data-id="0">
+    <button class="done-btn" onclick="toggle(0)">✓</button>
+    <div class="item-body">
+      <div class="item-time">6:30 AM</div>
+      <div class="item-title">Wake Up &amp; Diaper Change</div>
+      <div class="item-duration">10 min</div>
+      <div class="item-note">Open curtains to signal daytime; greet her warmly</div>
+    </div>
+  </div>
+
+  <div class="item meal" data-id="1">
+    <button class="done-btn" onclick="toggle(1)">✓</button>
+    <div class="item-body">
+      <div class="item-time">6:40 AM</div>
+      <div class="item-title">Milk / Nursing</div>
+      <div class="item-duration">20 min</div>
+      <div class="item-note">Breast milk or whole cow's milk (~6–8 oz)</div>
+    </div>
+  </div>
+
+  <div class="item meal" data-id="2">
+    <button class="done-btn" onclick="toggle(2)">✓</button>
+    <div class="item-body">
+      <div class="item-time">7:00 AM</div>
+      <div class="item-title">Breakfast</div>
+      <div class="item-duration">20 min</div>
+      <div class="item-note">Soft finger foods: oatmeal, fruit, scrambled egg</div>
+    </div>
+  </div>
+
+  <div class="item play" data-id="3">
+    <button class="done-btn" onclick="toggle(3)">✓</button>
+    <div class="item-body">
+      <div class="item-time">7:20 AM</div>
+      <div class="item-title">Walking Practice &amp; Exploration</div>
+      <div class="item-duration">40 min</div>
+      <div class="item-note">Encourage walking to objects; push toys, cruising, climbing safe steps</div>
+    </div>
+  </div>
+
+  <div class="item play" data-id="4">
+    <button class="done-btn" onclick="toggle(4)">✓</button>
+    <div class="item-body">
+      <div class="item-time">8:00 AM</div>
+      <div class="item-title">Outside Walk / Outdoor Time</div>
+      <div class="item-duration">30 min</div>
+      <div class="item-note">Fresh air supports development and healthy sleep</div>
+    </div>
+  </div>
+
+  <div class="item care" data-id="5">
+    <button class="done-btn" onclick="toggle(5)">✓</button>
+    <div class="item-body">
+      <div class="item-time">8:30 AM</div>
+      <div class="item-title">Wind-Down for Nap</div>
+      <div class="item-duration">15 min</div>
+      <div class="item-note">Quiet play, dim lights, white noise on</div>
+    </div>
+  </div>
+
+  <div class="item nap" data-id="6">
+    <button class="done-btn" onclick="toggle(6)">✓</button>
+    <div class="item-body">
+      <div class="item-time">8:45 AM</div>
+      <div class="item-title">🌙 NAP 1</div>
+      <div class="item-duration">~1 hr</div>
+      <div class="item-note">Wake window before nap: ~2.5–3 hrs</div>
+    </div>
+  </div>
+
+  <div class="section-label">☀️ Mid-Morning</div>
+
+  <div class="item care" data-id="7">
+    <button class="done-btn" onclick="toggle(7)">✓</button>
+    <div class="item-body">
+      <div class="item-time">9:45 AM</div>
+      <div class="item-title">Wake &amp; Diaper Change</div>
+      <div class="item-duration">10 min</div>
+      <div class="item-note">Keep lights low for a few minutes after waking</div>
+    </div>
+  </div>
+
+  <div class="item snack" data-id="8">
+    <button class="done-btn" onclick="toggle(8)">✓</button>
+    <div class="item-body">
+      <div class="item-time">9:55 AM</div>
+      <div class="item-title">Snack</div>
+      <div class="item-duration">15 min</div>
+      <div class="item-note">Small snack: yogurt, crackers, banana slices</div>
+    </div>
+  </div>
+
+  <div class="item play" data-id="9">
+    <button class="done-btn" onclick="toggle(9)">✓</button>
+    <div class="item-body">
+      <div class="item-time">10:10 AM</div>
+      <div class="item-title">Learning Play / Sensory Time</div>
+      <div class="item-duration">40 min</div>
+      <div class="item-note">Water play, finger painting, shape sorters</div>
+    </div>
+  </div>
+
+  <div class="item play" data-id="10">
+    <button class="done-btn" onclick="toggle(10)">✓</button>
+    <div class="item-body">
+      <div class="item-time">10:50 AM</div>
+      <div class="item-title">Name &amp; Point Book Time</div>
+      <div class="item-duration">20 min</div>
+      <div class="item-note">Ask 'where is the duck?' — at 14m she'll point to answer!</div>
+    </div>
+  </div>
+
+  <div class="section-label">🌞 Afternoon</div>
+
+  <div class="item meal" data-id="11">
+    <button class="done-btn" onclick="toggle(11)">✓</button>
+    <div class="item-body">
+      <div class="item-time">11:10 AM</div>
+      <div class="item-title">Lunch</div>
+      <div class="item-duration">25 min</div>
+      <div class="item-note">Balanced meal: protein + veg + grain (soft pieces)</div>
+    </div>
+  </div>
+
+  <div class="item play" data-id="12">
+    <button class="done-btn" onclick="toggle(12)">✓</button>
+    <div class="item-body">
+      <div class="item-time">11:35 AM</div>
+      <div class="item-title">Ball Throw &amp; Chase</div>
+      <div class="item-duration">30 min</div>
+      <div class="item-note">Roll, throw, and chase soft balls — great for arm + leg coordination</div>
+    </div>
+  </div>
+
+  <div class="item care" data-id="13">
+    <button class="done-btn" onclick="toggle(13)">✓</button>
+    <div class="item-body">
+      <div class="item-time">12:05 PM</div>
+      <div class="item-title">Quiet Wind-Down</div>
+      <div class="item-duration">20 min</div>
+      <div class="item-note">Soft music, cuddle, read one book</div>
+    </div>
+  </div>
+
+  <div class="item nap" data-id="14">
+    <button class="done-btn" onclick="toggle(14)">✓</button>
+    <div class="item-body">
+      <div class="item-time">12:25 PM</div>
+      <div class="item-title">🌙 NAP 2</div>
+      <div class="item-duration">~1–1.5 hr</div>
+      <div class="item-note">Wake window: ~3–3.5 hrs before this nap</div>
+    </div>
+  </div>
+
+  <div class="item care" data-id="15">
+    <button class="done-btn" onclick="toggle(15)">✓</button>
+    <div class="item-body">
+      <div class="item-time">1:55 PM</div>
+      <div class="item-title">Wake &amp; Diaper Change</div>
+      <div class="item-duration">10 min</div>
+      <div class="item-note">Gentle wake; avoid rushing her</div>
+    </div>
+  </div>
+
+  <div class="item meal" data-id="16">
+    <button class="done-btn" onclick="toggle(16)">✓</button>
+    <div class="item-body">
+      <div class="item-time">2:05 PM</div>
+      <div class="item-title">Milk / Nursing</div>
+      <div class="item-duration">15 min</div>
+      <div class="item-note">Optional afternoon milk feed</div>
+    </div>
+  </div>
+
+  <div class="item snack" data-id="17">
+    <button class="done-btn" onclick="toggle(17)">✓</button>
+    <div class="item-body">
+      <div class="item-time">2:20 PM</div>
+      <div class="item-title">Snack</div>
+      <div class="item-duration">15 min</div>
+      <div class="item-note">Fruit, cheese cubes, or puffs</div>
+    </div>
+  </div>
+
+  <div class="section-label">🎵 Late Afternoon</div>
+
+  <div class="item play" data-id="18">
+    <button class="done-btn" onclick="toggle(18)">✓</button>
+    <div class="item-body">
+      <div class="item-time">2:35 PM</div>
+      <div class="item-title">Music &amp; Dancing</div>
+      <div class="item-duration">45 min</div>
+      <div class="item-note">Songs, simple instruments, clapping, and dancing — great for motor and language development</div>
+    </div>
+  </div>
+
+  <div class="item play" data-id="19">
+    <button class="done-btn" onclick="toggle(19)">✓</button>
+    <div class="item-body">
+      <div class="item-time">3:20 PM</div>
+      <div class="item-title">Pretend Play Corner</div>
+      <div class="item-duration">30 min</div>
+      <div class="item-note">Offer a toy phone, spoon &amp; bowl, or doll — imitation play begins now</div>
+    </div>
+  </div>
+
+  <div class="item play" data-id="20">
+    <button class="done-btn" onclick="toggle(20)">✓</button>
+    <div class="item-body">
+      <div class="item-time">3:50 PM</div>
+      <div class="item-title">Imitation &amp; Role Play</div>
+      <div class="item-duration">30 min</div>
+      <div class="item-note">Copy her actions back to her; play 'brush hair', 'feed teddy', 'wave bye'</div>
+    </div>
+  </div>
+
+  <div class="section-label">🌆 Evening</div>
+
+  <div class="item meal" data-id="21">
+    <button class="done-btn" onclick="toggle(21)">✓</button>
+    <div class="item-body">
+      <div class="item-time">4:20 PM</div>
+      <div class="item-title">Dinner</div>
+      <div class="item-duration">25 min</div>
+      <div class="item-note">Family meal when possible; same foods as adults (soft)</div>
+    </div>
+  </div>
+
+  <div class="item care" data-id="22">
+    <button class="done-btn" onclick="toggle(22)">✓</button>
+    <div class="item-body">
+      <div class="item-time">4:45 PM</div>
+      <div class="item-title">Bath Time</div>
+      <div class="item-duration">20 min</div>
+      <div class="item-note">Warm bath as a calming bedtime cue</div>
+    </div>
+  </div>
+
+  <div class="item care" data-id="23">
+    <button class="done-btn" onclick="toggle(23)">✓</button>
+    <div class="item-body">
+      <div class="item-time">5:05 PM</div>
+      <div class="item-title">Pajamas &amp; Milk / Nursing</div>
+      <div class="item-duration">20 min</div>
+      <div class="item-note">Last milk feed of the day</div>
+    </div>
+  </div>
+
+  <div class="item care" data-id="24">
+    <button class="done-btn" onclick="toggle(24)">✓</button>
+    <div class="item-body">
+      <div class="item-time">5:25 PM</div>
+      <div class="item-title">Bedtime Routine</div>
+      <div class="item-duration">20 min</div>
+      <div class="item-note">Dim room, white noise, 1–2 books, lullaby/rocking</div>
+    </div>
+  </div>
+
+  <div class="item bed" data-id="25">
+    <button class="done-btn" onclick="toggle(25)">✓</button>
+    <div class="item-body">
+      <div class="item-time">5:45 PM</div>
+      <div class="item-title">🌙 BEDTIME</div>
+      <div class="item-duration">—</div>
+      <div class="item-note">Aim asleep by 7:30 PM. If resisting Nap 2, try capping it at 45 min.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="tips">
+  <h2>💡 Key Tips</h2>
+  <ul>
+    <li>Wake windows: ~2–2.5 hrs before Nap 1, ~2.5–3 hrs before Nap 2, ~3.5–4 hrs before bedtime.</li>
+    <li>Consistent schedule helps regulate her internal clock — stick within 30 min of these times.</li>
+    <li>If Nap 2 ends after 3:30 PM, push bedtime slightly later (by 30 min) to avoid early wake-ups.</li>
+    <li>Watch for sleepy cues: eye rubbing, yawning, ear pulling — don't wait too long after these appear.</li>
+    <li>Most 13-month-olds nap twice but begin the 2-to-1 nap transition around 14–18 months.</li>
+    <li>Offer ~3 meals + 2–3 snacks/day. Whole cow's milk: 16–24 oz/day (don't exceed 24 oz).</li>
+  </ul>
+</div>
+
+<div class="confetti-banner" id="confettiBanner">
+  <div>🎉</div>
+  <div>All done for today!</div>
+  <p>Great job — she had a wonderful day 💜</p>
+  <button onclick="closeConfetti()">Back to Schedule</button>
+</div>
+
+<script>
+  const TOTAL = 26;
+  const state = JSON.parse(localStorage.getItem('babySchedule') || '{}');
+
+  function save() { localStorage.setItem('babySchedule', JSON.stringify(state)); }
+
+  function toggle(id) {
+    state[id] = !state[id];
+    save();
+    render();
+    if (Object.values(state).filter(Boolean).length === TOTAL) {
+      setTimeout(() => document.getElementById('confettiBanner').classList.add('show'), 300);
+    }
+  }
+
+  function resetAll() {
+    for (let k in state) delete state[k];
+    save();
+    render();
+    document.getElementById('confettiBanner').classList.remove('show');
+  }
+
+  function closeConfetti() {
+    document.getElementById('confettiBanner').classList.remove('show');
+  }
+
+  function render() {
+    const done = Object.values(state).filter(Boolean).length;
+    document.querySelectorAll('.item').forEach(el => {
+      const id = +el.dataset.id;
+      el.classList.toggle('done', !!state[id]);
+    });
+    const pct = Math.round((done / TOTAL) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = done + ' of ' + TOTAL + ' done';
+  }
+
+  render();
+</script>
+</body>
+</html>
